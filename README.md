@@ -87,7 +87,7 @@ def my_agent_node(state):
 
 workflow = StateGraph(MyState)
 # Insert verification middleware before interaction
-workflow.add_node("verify_agent", create_verification_node("agent://example/target_agent"))
+workflow.add_node("verify_agent", create_verification_node("creduent://example/target_agent"))
 workflow.add_node("interact", my_agent_node)
 workflow.add_edge("verify_agent", "interact")
 ```
@@ -130,10 +130,10 @@ creduent build
 ### 4. Discover Agent Capabilities
 ```bash
 # Public discovery
-creduent discover agent://idevsec/steward
+creduent discover creduent://idevsec/steward
 
 # Authenticated discovery (presents your agent identity)
-creduent discover agent://idevsec/steward --as agent://my_org/my_agent
+creduent discover creduent://idevsec/steward --as creduent://my_org/my_agent
 ```
 
 ---
@@ -147,7 +147,7 @@ Resolves an agent's URL from the registry, fetches their `agent.json`, verifies 
 Signs a draft agent document using JCS canonicalization (RFC 8785) + Ed25519. Returns signed document with the `keys` and `signature` fields.
 
 ### `verify(target: str | dict) -> VerifyResult`
-Verifies a self-signed agent.json. Accepts dict, HTTPS URL, domain, local path, or `agent://` URI.
+Verifies a self-signed agent.json. Accepts dict, HTTPS URL, domain, local path, or `creduent://` URI.
 - `result.valid`: bool
 - `result.agent_id`, `result.keys`, `result.endpoint`, `result.capabilities`
 - `result.error`: str or None
@@ -161,10 +161,10 @@ Registers an agent with the Creduent registry.
 Fetches attestation status for an agent from the registry.
 
 ### `agent_to_did(agent_uri: str, scheme: str = "creduent") -> str`
-Converts an `agent://` URI into a standard `did:creduent` or `did:web` identifier string.
+Converts an `creduent://` URI into a standard `did:creduent` or `did:web` identifier string.
 
 ### `did_to_agent(did_uri: str) -> str`
-Converts a `did:creduent` or `did:web` identifier back to an `agent://` URI.
+Converts a `did:creduent` or `did:web` identifier back to an `creduent://` URI.
 
 ### `agent_to_did_document(agent_doc: dict, scheme: str = "creduent") -> dict`
 Generates a standard W3C DID Document (JSON-LD compliant) containing `verificationMethod` and `authentication` assertions from an agent identity document.
@@ -187,8 +187,8 @@ from creduent import sign_delegation, verify_delegation_chain, sign_pop_header
 # 1. Parent issues a delegation token (CDT) to a child agent
 cdt = sign_delegation(
     delegator_private_key=parent_private_pem,
-    delegator_uri="agent://corp/orchestrator",
-    delegate_uri="agent://corp/researcher",
+    delegator_uri="creduent://corp/orchestrator",
+    delegate_uri="creduent://corp/researcher",
     delegate_public_key="ed25519:<child_pubkey>",
     constraints={"allowed_capabilities": ["scan", "query"], "max_reversibility": "reversible"},
     ttl_seconds=1800,
@@ -211,7 +211,7 @@ result = verify_delegation_chain(
     pop_timestamp=pop_ts,
     http_method="POST",
     uri_path="/api/v1/search",
-    trusted_public_keys={"agent://corp/orchestrator": "ed25519:<parent_pubkey>"},
+    trusted_public_keys={"creduent://corp/orchestrator": "ed25519:<parent_pubkey>"},
 )
 assert result.valid is True
 ```
