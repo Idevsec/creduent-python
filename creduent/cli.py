@@ -18,7 +18,7 @@ def cmd_init(args):
         "apiVersion": "creduent.idevsec.com/v1.1",
         "kind": "Agent",
         "metadata": {
-            "agent_id": "agent://namespace/my_agent",
+            "agent_id": "creduent://namespace/my_agent",
             "owner": "mailto:admin@namespace.com",
             "endpoint": "https://api.namespace.com",
         },
@@ -423,7 +423,7 @@ def main():
         "discover", help="Discover an agent's capabilities"
     )
     parser_discover.add_argument(
-        "target", help="The target agent URI (e.g., agent://idevsec/steward)"
+        "target", help="The target agent URI (e.g., creduent://idevsec/steward)"
     )
     parser_discover.add_argument(
         "--as", dest="as_agent", help="Perform authenticated discovery as this agent_id"

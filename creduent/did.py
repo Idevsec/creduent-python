@@ -1,7 +1,7 @@
 """
 CREDUENT-004 W3C DID Interoperability Module.
-Translates Creduent agent:// URIs into W3C Decentralized Identifiers (did:creduent and did:web)
-and converts agent.json identity documents into standard W3C DID Documents.
+Translates Creduent creduent:// (and legacy agent://) URIs into W3C Decentralized Identifiers (did:creduent and did:web)
+and converts creduent.json / agent.json identity documents into standard W3C DID Documents.
 """
 
 from typing import Dict, Any, Optional, Union
@@ -10,23 +10,26 @@ import re
 
 def agent_to_did(agent_id: str, method: str = "creduent", domain: Optional[str] = None) -> str:
     """
-    Converts an agent:// URI into a W3C DID URI (did:creduent or did:web).
+    Converts a creduent:// (or legacy agent://) URI into a W3C DID URI (did:creduent or did:web).
 
     Args:
-        agent_id: The agent URI (e.g. 'agent://idevsec/steward')
+        agent_id: The agent URI (e.g. 'creduent://idevsec/steward')
         method: DID method, either 'creduent' or 'web'
         domain: Domain name required when method is 'web' (or inferred from namespace)
 
     Returns:
         W3C DID string (e.g. 'did:creduent:idevsec:steward' or 'did:web:idevsec.com:agent:steward')
     """
-    if not agent_id.startswith("agent://"):
-        raise ValueError(f"Invalid agent_id scheme: {agent_id}. Expected 'agent://...'")
+    if agent_id.startswith("creduent://"):
+        raw_path = agent_id[11:].strip("/")
+    elif agent_id.startswith("agent://"):
+        raw_path = agent_id[8:].strip("/")
+    else:
+        raise ValueError(f"Invalid agent_id scheme: {agent_id}. Expected 'creduent://...' (or legacy 'agent://...')")
 
-    raw_path = agent_id[8:].strip("/")
     parts = raw_path.split("/")
     if len(parts) != 2 or not parts[0] or not parts[1]:
-        raise ValueError(f"Invalid agent_id format: {agent_id}. Expected 'agent://namespace/name'")
+        raise ValueError(f"Invalid agent_id format: {agent_id}. Expected 'creduent://namespace/name'")
 
     namespace, name = parts[0], parts[1]
 
@@ -41,21 +44,25 @@ def agent_to_did(agent_id: str, method: str = "creduent", domain: Optional[str] 
         raise ValueError(f"Unsupported DID method: '{method}'. Supported methods: 'creduent', 'web'")
 
 
-def did_to_agent(did_uri: str) -> str:
+def did_to_agent(did_uri: str, scheme: str = "creduent") -> str:
     """
-    Parses a did:creduent or did:web URI back into a Creduent agent:// URI.
+    Parses a did:creduent or did:web URI back into a Creduent URI.
 
     Args:
         did_uri: W3C DID string (e.g. 'did:creduent:idevsec:steward')
+        scheme: Target URI scheme ('creduent' by default, or 'agent' for legacy compatibility)
 
     Returns:
-        Creduent agent:// URI string ('agent://idevsec/steward')
+        Creduent URI string ('creduent://idevsec/steward')
     """
+    if scheme not in ("creduent", "agent"):
+        raise ValueError(f"Unsupported URI scheme: '{scheme}'. Expected 'creduent' or 'agent'")
+
     if did_uri.startswith("did:creduent:"):
         parts = did_uri[13:].split(":")
         if len(parts) >= 2:
             namespace, name = parts[0], parts[1]
-            return f"agent://{namespace}/{name}"
+            return f"{scheme}://{namespace}/{name}"
         raise ValueError(f"Invalid did:creduent format: {did_uri}")
 
     elif did_uri.startswith("did:web:"):
@@ -65,12 +72,12 @@ def did_to_agent(did_uri: str) -> str:
             name = parts[-1]
             domain = parts[0]
             namespace = domain.split(".")[0]
-            return f"agent://{namespace}/{name}"
+            return f"{scheme}://{namespace}/{name}"
         elif len(parts) >= 2:
             # Fallback did:web parsing
             namespace = parts[0].split(".")[0]
             name = parts[-1]
-            return f"agent://{namespace}/{name}"
+            return f"{scheme}://{namespace}/{name}"
         raise ValueError(f"Invalid did:web format: {did_uri}")
 
     raise ValueError(f"Unsupported DID scheme: {did_uri}. Expected 'did:creduent:' or 'did:web:'")

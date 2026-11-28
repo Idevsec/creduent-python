@@ -69,7 +69,7 @@ def make_mock_result(valid=True, error=None):
 @patch("creduent.integrations.langgraph.verify")
 def test_langgraph_verify_node_success(mock_verify):
     mock_verify.return_value = make_mock_result(valid=True)
-    state = {"agent_uri": "agent://test/test"}
+    state = {"agent_uri": "creduent://test/test"}
 
     new_state = verify_agent_node(state)
     assert new_state["verification_result"]["verified"] is True
@@ -78,7 +78,7 @@ def test_langgraph_verify_node_success(mock_verify):
 @patch("creduent.integrations.langgraph.verify")
 def test_langgraph_verify_node_failure_strict(mock_verify):
     mock_verify.return_value = make_mock_result(valid=False, error="Invalid signature")
-    state = {"agent_uri": "agent://test/test"}
+    state = {"agent_uri": "creduent://test/test"}
 
     with pytest.raises(VerificationError):
         verify_agent_node(state, strict=True)
@@ -87,7 +87,7 @@ def test_langgraph_verify_node_failure_strict(mock_verify):
 @patch("creduent.integrations.langgraph.verify")
 def test_langgraph_verify_node_failure_non_strict(mock_verify):
     mock_verify.return_value = make_mock_result(valid=False, error="Invalid signature")
-    state = {"agent_uri": "agent://test/test"}
+    state = {"agent_uri": "creduent://test/test"}
 
     new_state = verify_agent_node(state, strict=False)
     assert new_state["verification_result"]["verified"] is False
@@ -107,7 +107,7 @@ def test_crewai_tool_success(mock_verify):
     tool = DummyTool()
     tool.strict = True
 
-    result = tool._run("agent://test/crew")
+    result = tool._run("creduent://test/crew")
     assert "SUCCESS" in result
 
 
@@ -123,7 +123,7 @@ def test_crewai_tool_failure(mock_verify):
     tool.strict = True
 
     with pytest.raises(VerificationError):
-        tool._run("agent://test/crew")
+        tool._run("creduent://test/crew")
 
 
 @patch("creduent.integrations.autogen.verify")
@@ -141,7 +141,7 @@ def test_autogen_agent_success(mock_verify):
     mock_sender.name = "remote_agent"
 
     # Test message with URI
-    messages = [{"content": "hello", "agent_uri": "agent://test/auto"}]
+    messages = [{"content": "hello", "agent_uri": "creduent://test/auto"}]
 
     continue_flag, reply = agent._verify_sender_identity(
         recipient=agent, messages=messages, sender=mock_sender

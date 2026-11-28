@@ -116,10 +116,11 @@ def sign_delegation(
 
     Complies with CREDUENT-007 Section 3 and Section 6.1.
     """
-    if not delegator_uri or not delegator_uri.startswith("agent://"):
-        raise DelegationError("delegator_uri must be a valid 'agent://' URI")
-    if not delegate_uri or not delegate_uri.startswith("agent://"):
-        raise DelegationError("delegate_uri must be a valid 'agent://' URI")
+    valid_schemes = ("creduent://", "agent://")
+    if not delegator_uri or not delegator_uri.startswith(valid_schemes):
+        raise DelegationError("delegator_uri must be a valid 'creduent://' (or legacy 'agent://') URI")
+    if not delegate_uri or not delegate_uri.startswith(valid_schemes):
+        raise DelegationError("delegate_uri must be a valid 'creduent://' (or legacy 'agent://') URI")
     if not delegate_public_key or not delegate_public_key.startswith("ed25519:"):
         raise DelegationError("delegate_public_key must be in 'ed25519:<base64>' format")
     if not isinstance(constraints, dict):

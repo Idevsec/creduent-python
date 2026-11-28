@@ -173,15 +173,16 @@ def verify_proof(
         return False
 
     # Normalize agent_id for comparison
-    norm_agent_id = agent_id
-    if norm_agent_id.startswith("agent:/") and not norm_agent_id.startswith("agent://"):
-        norm_agent_id = "agent://" + norm_agent_id[7:]
+    def _norm_uri(u: str) -> str:
+        for scheme in ("creduent", "agent"):
+            single = f"{scheme}:/"
+            double = f"{scheme}://"
+            if u.startswith(single) and not u.startswith(double):
+                return double + u[len(single):]
+        return u
 
-    norm_token_agent_id = token_agent_id
-    if norm_token_agent_id.startswith("agent:/") and not norm_token_agent_id.startswith(
-        "agent://"
-    ):
-        norm_token_agent_id = "agent://" + norm_token_agent_id[7:]
+    norm_agent_id = _norm_uri(agent_id)
+    norm_token_agent_id = _norm_uri(token_agent_id)
 
     if norm_token_agent_id != norm_agent_id:
         return False

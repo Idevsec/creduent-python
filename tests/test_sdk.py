@@ -393,7 +393,7 @@ class TestCreduentSDK(unittest.TestCase):
 
             res = verify(doc)
             self.assertTrue(res.valid)
-            self.assertEqual(res.agent_id, "agent://namespace/my_agent")
+            self.assertEqual(res.agent_id, "creduent://namespace/my_agent")
 
         finally:
             os.chdir(cwd)
@@ -566,6 +566,66 @@ class TestCreduentSDK(unittest.TestCase):
         signed_https = sign(draft_valid_https, priv1)
         res_https = verify(signed_https)
         self.assertTrue(res_https.valid)
+
+    def test_creduent_uri_resolution_and_fallback(self):
+        """17. resolve_target prioritizes creduent.json and verify() falls back to agent.json on 404"""
+        from creduent.verify import resolve_target
+
+        self.assertEqual(
+            resolve_target("creduent://idevsec/steward"),
+            "https://creduent.idevsec.com/.well-known/creduent.json",
+        )
+        self.assertEqual(
+            resolve_target("https://example.com"),
+            "https://example.com/.well-known/creduent.json",
+        )
+        self.assertEqual(
+            resolve_target("https://example.com/.well-known/agent.json"),
+            "https://example.com/.well-known/agent.json",
+        )
+
+        priv1, pub1 = generate_keys()
+        signed = sign(
+            {
+                "version": "1.0",
+                "agent_id": "creduent://example/bot",
+                "owner": "mailto:admin@example.com",
+                "endpoint": "https://example.com",
+                "capabilities": ["read"],
+                "public_key": pub1,
+            },
+            priv1,
+        )
+
+        class MockResp:
+            def __init__(self, status_code, data=None):
+                self.status_code = status_code
+                self._data = data or {}
+                self.headers = {}
+
+            def json(self):
+                return self._data
+
+        calls = []
+
+        def fake_get(url, timeout=5, allow_private=False):
+            calls.append(url)
+            if url.endswith("/.well-known/creduent.json"):
+                return MockResp(404)
+            return MockResp(200, signed)
+
+        with patch("creduent.verify.safe_requests_get", side_effect=fake_get):
+            res = verify("https://example.com", use_cache=False)
+
+        self.assertTrue(res.valid)
+        self.assertEqual(res.agent_id, "creduent://example/bot")
+        self.assertEqual(
+            calls,
+            [
+                "https://example.com/.well-known/creduent.json",
+                "https://example.com/.well-known/agent.json",
+            ],
+        )
 
 
 if __name__ == "__main__":
