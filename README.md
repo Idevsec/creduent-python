@@ -233,3 +233,5 @@ The Creduent Python SDK enforces key safety and signature verification practices
 ## License
 
 Licensed under the **[Apache License 2.0](LICENSE)**. See the [LICENSE](LICENSE) file for the full legal text.
+
+<!-- mcp-name: io.github.idevsec/creduent -->

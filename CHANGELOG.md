@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [2.4.1] - 2026-11-28
+
+### Added
+- **Official MCP Registry Ownership Metadata**: Added `mcp-name: io.github.idevsec/creduent` to `README.md` for Model Context Protocol Registry package verification.
+
 ## [2.4.0] - 2026-11-28
 
 ### Changed
