@@ -33,7 +33,7 @@ class CreduentGoogleADKPlugin:
         Intercepts Google ADK agent execution and verifies the agent attestation payload.
 
         Args:
-            agent_uri: The target Creduent agent URI (e.g. agent://namespace/name)
+            agent_uri: The target Creduent agent URI (e.g. creduent://namespace/name)
         """
         logger.info(f"[CreduentGoogleADKPlugin] Verifying agent URI: {agent_uri}")
         try:

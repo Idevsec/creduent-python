@@ -31,7 +31,7 @@ def attest(
     """Fetch attestation for an agent from the Creduent registry.
 
     Args:
-        agent_id (str): The identifier of the agent to query (e.g., "agent://...").
+        agent_id (str): The identifier of the agent to query (e.g., "creduent://...").
         registry_url (str): The base URL of the Creduent registry. Defaults to
             "https://creduent.idevsec.com".
 

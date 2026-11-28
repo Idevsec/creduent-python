@@ -67,9 +67,9 @@ def resolve_target(target: str) -> str:
         from urllib.parse import urlparse, urlunparse
 
         parsed = urlparse(target)
-        if not parsed.path.endswith("/.well-known/agent.json"):
+        if not (parsed.path.endswith("/.well-known/creduent.json") or parsed.path.endswith("/.well-known/agent.json")):
             # Append well-known path if not present
-            path = parsed.path.rstrip("/") + "/.well-known/agent.json"
+            path = parsed.path.rstrip("/") + "/.well-known/creduent.json"
             return urlunparse(
                 (
                     parsed.scheme,
@@ -82,16 +82,18 @@ def resolve_target(target: str) -> str:
             )
         return target
 
-    # 2. Handle agent:// URIs
-    if target.startswith("agent://"):
+    # 2. Handle creduent:// (primary) and agent:// (legacy) URIs
+    if target.startswith("creduent://") or target.startswith("agent://"):
         from urllib.parse import urlparse
 
+        is_creduent = target.startswith("creduent://")
+        well_known_file = "creduent.json" if is_creduent else "agent.json"
         parsed = urlparse(target)
         namespace = parsed.netloc
 
         # Default mapping fallback for testing/steward
-        if target == "agent://idevsec/steward":
-            return "https://creduent.idevsec.com/.well-known/agent.json"
+        if target in ("creduent://idevsec/steward", "agent://idevsec/steward"):
+            return f"https://creduent.idevsec.com/.well-known/{well_known_file}"
 
         # Try to resolve domain from Creduent registry
         try:
@@ -101,16 +103,16 @@ def resolve_target(target: str) -> str:
                 attestation = response.json()
                 domain = attestation.get("domain")
                 if domain:
-                    return f"https://{domain}/.well-known/agent.json"
+                    return f"https://{domain}/.well-known/{well_known_file}"
         except Exception:
             pass
 
         # Fallback to default namespace resolution
-        return f"https://api.{namespace}.ai/.well-known/agent.json"
+        return f"https://api.{namespace}.ai/.well-known/{well_known_file}"
 
     # 3. Handle domain or host name (e.g. "creduent.idevsec.com")
     scheme = "http" if "localhost" in target or "127.0.0.1" in target else "https"
-    return f"{scheme}://{target}/.well-known/agent.json"
+    return f"{scheme}://{target}/.well-known/creduent.json"
 
 
 def clear_verification_cache() -> None:
@@ -156,6 +158,11 @@ def verify(target: str | dict, use_cache: bool = True) -> VerifyResult:
                 response = safe_requests_get(
                     resolved_url, timeout=5, allow_private=allow_private
                 )
+                if response.status_code == 404 and resolved_url.endswith("/.well-known/creduent.json"):
+                    fallback_url = resolved_url[: -len("creduent.json")] + "agent.json"
+                    response = safe_requests_get(
+                        fallback_url, timeout=5, allow_private=allow_private
+                    )
                 if response.status_code != 200:
                     raise VerificationError(
                         f"Failed to fetch agent.json: HTTP status {response.status_code}"
@@ -314,7 +321,7 @@ def verify(target: str | dict, use_cache: bool = True) -> VerifyResult:
             error=f"Invalid owner scheme: '{owner}'. Owner must start with 'mailto:' or 'https://'",
         )
 
-    if isinstance(target, str) and target.startswith("agent://"):
+    if isinstance(target, str) and (target.startswith("creduent://") or target.startswith("agent://")):
         if agent_id != target:
             return VerifyResult(
                 valid=False,

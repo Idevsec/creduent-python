@@ -29,7 +29,7 @@ if HAS_CREWAI:
     class CreduentVerifyInput(BaseModel):
         agent_uri: str = Field(
             ...,
-            description="The Creduent URI of the agent to verify, e.g. agent://namespace/name",
+            description="The Creduent URI of the agent to verify, e.g. creduent://namespace/name",
         )
 
     class CreduentVerifyTool(BaseTool):

@@ -34,7 +34,7 @@ def creduent_verify_agent(
     Normalizes tool reversibility class at the adapter entry boundary via ProvenanceGuard.
 
     Args:
-        agent_uri: The Creduent URI of the agent, e.g. agent://namespace/name
+        agent_uri: The Creduent URI of the agent, e.g. creduent://namespace/name
         tool_metadata: Optional tool metadata dict for reversibility normalization.
         provenance_source: Trusted registry/policy source for class provenance validation.
         is_registry_bound: True if the class is bound via a verified Creduent policy document.

@@ -314,3 +314,24 @@ def test_action_constraint_enforcement():
     assert res_bad.valid is False
     assert res_bad.error_code == "CDT_CONSTRAINT_VIOLATION"
 
+
+def test_sign_delegation_creduent_uri():
+    root_priv, root_pub = _make_keypair()
+    _, child_pub = _make_keypair()
+
+    cdt = sign_delegation(
+        delegator_private_key=root_priv,
+        delegator_uri="creduent://corp/orchestrator",
+        delegate_uri="creduent://corp/subagent",
+        delegate_public_key=child_pub,
+        constraints={"allowed_capabilities": ["scan"]},
+    )
+
+    res = verify_delegation_chain(
+        cdt_chain=[cdt],
+        trusted_public_keys={"creduent://corp/orchestrator": root_pub},
+    )
+    assert res.valid is True
+    assert res.root_delegator == "creduent://corp/orchestrator"
+    assert res.leaf_delegate == "creduent://corp/subagent"
+

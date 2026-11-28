@@ -31,7 +31,7 @@ def register(
     """Register agent with Creduent registry.
 
     Args:
-        agent_id (str): The unique identifier of the agent to register (e.g., "agent://...").
+        agent_id (str): The unique identifier of the agent to register (e.g., "creduent://...").
         domain (str): The domain name associated with the agent.
         agent_json_url (str): The URL pointing to the agent's well-known agent.json file.
         registry_url (str): The URL of the Creduent registry endpoint. Defaults to

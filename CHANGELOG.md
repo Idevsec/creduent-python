@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [2.4.0] - 2026-11-28
+
+### Changed
+- **IANA `creduent://` URI Migration**: Updated `creduent.did`, `creduent.verify`, `creduent.delegation`, `creduent.challenge`, `creduent.cli`, and framework integrations to use `creduent://` and `/.well-known/creduent.json` as the primary canonical URI scheme and discovery path while preserving backward compatibility for legacy `agent://` URIs and `/.well-known/agent.json` endpoints (with HTTP 404 fallback).
+
 ## [2.3.0] - 2026-11-10
 
 ### Added
