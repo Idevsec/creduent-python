@@ -23,7 +23,7 @@ Creduent enables autonomous agents to cryptographically sign metadata, verify id
 - **Dynamic Cache-Control Max-Age Tuning**: Parses HTTP `Cache-Control: max-age=N` headers when fetching agent documents to dynamically adjust LRU cache TTLs.
 - **Provenance & Reversibility Guard**: Fail-closed `ProvenanceGuard` ensuring un-bound tool self-assertions resolve to `IRREVERSIBLE` (OWASP AISVS v1.0 C9.2.3 canonicalization).
 - **Ledger Chain Verification**: Independent `LedgerChainVerifier` querying `/ledger/chain/{chain_id}` to prevent self-referential payload truncation during reduction.
-- **Discovery API**: Directly fetch and parse an agent's `agent.json` from their well-known endpoint without needing the registry.
+- **Discovery API**: Directly fetch and parse an agent's `creduent.json` (with legacy `agent.json` fallback) from their well-known endpoint without needing the registry.
 - **Framework Integrations**: Native middleware/tools for **CrewAI**, **LangGraph**, **AutoGen**, **LangChain**, **LlamaIndex**, **Microsoft Semantic Kernel**, and **Google ADK**.
 - **Identity-Based Rate Limiting (IBRL / CREDUENT-008)**: Enforce request throttling per cryptographically verified `agent_id` using `IBRLMiddleware` (FastAPI / Starlette) with Redis sliding window logs and in-memory LRU fallback.
 - **Cryptographic Delegation & PoP Verification (CREDUENT-007)**: Issue attenuated Creduent Delegation Tokens (`sign_delegation`), verify multi-hop delegation chains (`verify_delegation_chain`), and bind Proof-of-Possession (`sign_pop_header`, `verify_pop_header`) to stop token replay vulnerabilities.
@@ -34,8 +34,10 @@ Creduent enables autonomous agents to cryptographically sign metadata, verify id
 ## Protocol Standards
 
 - **Protocol overview**: [idevsec.com/creduent](https://idevsec.com/creduent)
+- **URI scheme**: `creduent://` (IANA CRI Scheme Number 1045)
 - **Technical reference**: [idevsec.com/creduent/docs](https://idevsec.com/creduent/docs)
 - **Standards documents**: [github.com/idevsec/creduent](https://github.com/idevsec/creduent) (CREDUENT-001 through CREDUENT-008)
+- **CI & Supply-Chain Security**: Automated DCO enforcement (`.github/workflows/dco.yml`) and credential-free PyPI OIDC Trusted Publishing with digital attestations (`.github/workflows/release.yml`).
 
 ---
 
